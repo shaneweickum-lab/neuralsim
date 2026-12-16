@@ -1,4 +1,8 @@
 node_modules/
 dist/
-Genesis.html
+.vercel/
+.env*
+!.env.example
 *.zip
+*.log
+.DS_Store

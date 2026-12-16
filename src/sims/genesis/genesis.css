@@ -1,0 +1,17 @@
+.gn-layers { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line); }
+.gn-layers .btn { min-height: 38px; padding: 0 12px; font-size: 13px; opacity: .55; }
+.gn-layers .btn.on { opacity: 1; background: var(--panel-2); }
+.gn-meter { display: grid; gap: 6px; font-size: 14px; }
+.gn-meter > div { display: flex; justify-content: space-between; }
+.gn-meter progress { width: 100%; height: 6px; appearance: none; border: 0; }
+.gn-meter progress::-webkit-progress-bar { background: #24313c; border-radius: 3px; }
+.gn-meter progress::-webkit-progress-value { background: #71e4c7; border-radius: 3px; }
+.gn-meter.m progress::-webkit-progress-value { background: #99aaff; }
+.gn-meter progress::-moz-progress-bar { background: #71e4c7; }
+.gn-net text { fill: #bfcede; font-size: 11px; }
+.gn-legend { display: flex; gap: 16px; justify-content: center; font-size: 12px; color: #64efd2; }
+.gn-action { display: flex; justify-content: space-between; font-size: 14px; color: #afbdce; }
+.gn-meter b { font: 13px ui-monospace, Menlo, monospace; color: var(--text); }
+.gn-action b { font: 13px ui-monospace, Menlo, monospace; color: var(--text); }
+.gn-msg { text-align: left; justify-content: space-between; width: 100%; }
+.gn-field { display: grid; gap: 4px; }

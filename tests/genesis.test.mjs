@@ -1,4 +1,4 @@
-import {World,defaults,diffuse,N,brain} from './core.ts'
+import {World,defaults,diffuse,N,brain} from '../src/sims/genesis/core.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 test('seeded hash including hidden states',()=>{

@@ -1,33 +1,39 @@
-# Genesis · Microcosm
+# NeuralSim
 
-Open Genesis.html in modern Chrome to run offline. This is an artificial-life model. Real bacteria lack neurons. No external model, network service, or trained behavior is involved. Evolution does not guarantee adaptation or interesting behavior.
+Interactive neural-network labs for experimenting and teaching. Phone-first, runs entirely in the browser, one simulation at a time.
 
-## Development
+| Lab | Teaches | Core |
+| --- | --- | --- |
+| Backprop Playground | backpropagation, depth, features, overfitting | `src/sims/playground/mlp.ts` |
+| Hopfield Memory | Hebbian learning, attractors, energy, capacity | `src/sims/hopfield/hopfield.ts` |
+| Self-Organizing Map | unsupervised learning, topology | `src/sims/som/som.ts` |
+| Genesis Microcosm | neuroevolution, emergence (500 evolving recurrent brains, web worker) | `src/sims/genesis/core.ts` |
 
-Tested with Node 26.15 and npm 11 on Windows. Use Node 24 or newer. From the extracted project run:
+## Develop
 
     npm ci
-    npm test
-    npm run dev
+    npm run dev        # local server
+    npm run check      # typecheck + tests + production build
 
-Open the address Vite prints. Run npm run build to type-check, generate dist and regenerate the portable Genesis.html. The portable file embeds React, CSS and the worker. Development dependencies require an initial download.
+Needs Node 22.18+ (tests import TypeScript directly).
 
-## Experiments
+## Deploy on Vercel
 
-The chamber starts running. Reset restores the current seed at tick zero and pauses. Step advances one tick and pauses. Experiment changes the seed, per-parameter mutation probability, initial food multiplier or diffusion coefficient. Apply resets the run. Overlay switches affect display only. Select the nearest cell by clicking the chamber. A lost selection falls back to the first survivor. Color cycles through six hues by founder ID. The ring marks selection.
+1. Push this repo to GitHub, then Vercel, Add New, Project, import it. Vite is auto-detected; `vercel.json` already sets build command, output directory, SPA rewrite, cache headers and a Content-Security-Policy.
+2. Optional: set `SITE_URL` (e.g. `https://yourdomain.com`) so the social-share image URL is absolute. On Vercel the production domain is picked up automatically.
+3. If you later add analytics, embeds or external fonts, extend the CSP in `vercel.json`. `frame-ancestors 'self'` also means other sites cannot iframe the labs; relax it if you want embeds.
 
-Hover network nodes for values. Left and right are relative to heading. Node brightness indicates magnitude. Lines show signed weighted contributions between layers. The eight memory units also receive all eight previous activations, omitted from the drawing along with biases. Action requests precede resource limits. Graphs sample every five ticks, retaining 240 samples with independent vertical scales from zero. Diversity counts surviving founders, not genetic distance.
+## Add a simulation
 
-Export replay saves the current configuration, tick count, model version and 32-bit state checksum. Under Experiment choose that JSON file and wait for verification. This regenerates from tick zero in batches. Leave playback controls alone until verification completes. Speed, display and selection do not affect the model. Long runs take proportionally longer to load. Use the same build and browser engine. Floating-point math may vary across engines. The hash covers fields, cells including genomes and memory, configuration, random state, counters and dissipated resources. It excludes chart history and presentation. It is not cryptographic.
+1. Put the pure model in `src/sims/<id>/` with no React or DOM imports, so `node --test` can exercise it. Use `import ... from './x.ts'` and avoid constructor parameter properties and enums (Node's type stripping does not support them).
+2. Write a default-exported React component using `src/platform/ui.tsx` (`Panel`, `Slider`, `Transport`, `LineChart`...) and `src/platform/hooks.ts` (`useFrameLoop`, `useCanvas`). Keep the model in a ref and redraw imperatively.
+3. Add one entry to `src/platform/registry.ts`, including its "Try this" experiments. It is code-split and unmounted (loops and workers stopped) when the user leaves the page.
+4. Add `tests/<id>.test.mjs`.
 
-## Model and limits
+Rules the existing labs follow: touch targets 44px, inputs 16px (no iOS zoom), `canvas.draw` only on canvases that capture drags (so pages still scroll), seeded randomness so a lesson can be reproduced.
 
-The worker advances a fixed step at a target 20 ticks/s at 1×, up to 160 at 8×. Slow devices fall behind without skipping physics. A seeded 32-bit linear congruential generator drives initialization and mutation. Fields diffuse synchronously on a periodic 100 by 70 grid. Cells then act in stable birth order, so earlier cells can consume resources first. Newborns join next tick. Cells can overlap. No collisions, external feeding, spatial acceleration or persistent ancestry database.
+## Genesis notes
 
-Each of 500 founders has 190 independent random parameters. Eight sensors feed eight recurrent tanh units and six outputs. Signed drive and turn, uptake, signal, toxin and a division request are neural. No steering policy or reward function exists. Division requires a request above 0.55, biomass at least 4, energy at least 5 and room below 2,500 cells. The parent retains its identity. The offspring receives half the stores, zero memory, founder and parent IDs, and copied parameters with independent uniform perturbations of up to 0.25. Generation measures offspring depth.
+Artificial-life model: real bacteria lack neurons, and no external model or trained behavior is involved. Each of 500 founders has 190 random parameters feeding 8 sensors into 8 recurrent tanh units and 6 outputs (drive, turn, uptake, signal, toxin, divide). There is no reward; evolution does not guarantee interesting behavior. Resources are conserved: food + toxin + signal + energy + biomass + heat is constant within floating-point tolerance (tested). Seeded runs are deterministic. **Export replay** saves config, tick count and a 32-bit state hash; load it under Experiment to regenerate from tick zero and verify. Use the same build and browser engine, since floating-point math may differ across engines. The hash is not cryptographic.
 
-All stores use one abstract resource unit. Uptake transfers 70% to energy and 30% to biomass, capped at 10 and 6. Basal and toxin costs dissipate energy. Remaining energy scales movement and secretion together. Field decay and movement enter the heat ledger. Death returns remaining stores to food. Food + toxin + signal + energy + biomass + heat stays constant within floating-point tolerance. These are fictional constraints, not biological rates. A closed system can go extinct.
-
-## Verification
-
-Node tests cover repeated seeds and distinct seeds, inheritance and mutation, the resource ledger across births and deaths, periodic diffusion, action and store bounds. A local 400-step default run took about one second in Node including ledger checks, excluding display. Runtime depends on population and device. The worker sends field copies and cell positions to Canvas 2D every 50 ms during playback. Cinematic recording and evolving network topology are outside this version.
+The old single-file offline `Genesis.html` build was removed in favor of the multi-lab site.
